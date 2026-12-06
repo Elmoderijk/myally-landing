@@ -10,6 +10,6 @@
     "test": "node --test test/nginx-headers.test.mjs"
   },
   "devDependencies": {
-    "vite": "^8.4.0"
+    "vite": "^8.4.1"
   }
 }
