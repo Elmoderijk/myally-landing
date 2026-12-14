@@ -7,9 +7,23 @@ name: Bouwt
 # Deze site heeft geen tests; de minimale controle is dat hij nog bouwt, precies
 # zoals de Dockerfile het doet. Draait bij élke push, zonder padfilter.
 
+# Zuinig met GitHub-minuten (2026-12-10, Elmo: "overal ja", één regel voor elke repo):
+# - alleen op werktakken (ook bouwer/klus-N: de motor landt pas na groen op de werktak); niet op
+#   main/master/acceptance en niet op pull_request (dat testte dezelfde commit nog
+#   een keer);
+# - de volledige ronde op wat er naar productie gaat draait één keer per avond, via een tag
+#   `nachtronde-JJJJMMDD` die agents/tools/nachtronde.py na de aankondiging zet. De nacht laat
+#   een app alleen mee als die ronde groen is. (Padfilters gelden niet voor een tag-push: de
+#   avondronde draait dus altijd volledig.)
+# - een nieuwere push op dezelfde tak breekt de lopende ronde af.
 on:
   push:
-  pull_request:
+    branches-ignore: [main, master, acceptance]
+    tags: ['nachtronde-*']
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   bouwt:
